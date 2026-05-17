@@ -1,0 +1,26 @@
+server:
+  port: 8080
+  servlet:
+    context-path: /api/v1
+spring:
+  application:
+    name: Quiz-Backend
+  messages:
+    basename: messages_vi
+    encoding: UTF-8
+  datasource:
+    url: "jdbc:mysql://localhost:3306/quizzes"
+    username: root
+    password:
+  #    T? t?o table
+  jpa:
+    hibernate:
+      ddl-auto: update
+  #    show-sql: true
+
+
+jwt:
+  signerKey: "NL8FWNjikoVGaAOLuLfULIhWVIB8GFYqFzP5wSBFwbmFKI749VKfrwOJ5TwMdinN"
+  valid-duration: 7200 #second
+  refreshable-duration: 604800 #second <=> 7 days
+  password-endpoint : "^/%$^(&*!@)>?||+/^"

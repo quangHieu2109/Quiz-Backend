@@ -1,7 +1,9 @@
 package com.github.quanghieu2109.quizbackend.service;
 
 import com.github.quanghieu2109.quizbackend.component.MessageProvider;
+import com.github.quanghieu2109.quizbackend.dto.request.ChangePasswordRequest;
 import com.github.quanghieu2109.quizbackend.dto.request.RegisterRequest;
+import com.github.quanghieu2109.quizbackend.dto.request.UpdateProfileRequest;
 import com.github.quanghieu2109.quizbackend.dto.response.ApiResponse;
 import com.github.quanghieu2109.quizbackend.entity.User;
 import com.github.quanghieu2109.quizbackend.enums.Role;
@@ -15,20 +17,23 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.util.Base64;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 @Service
-@FieldDefaults(level = AccessLevel.PRIVATE,  makeFinal = true)
+@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 @RequiredArgsConstructor
 public class UserService {
     UserRepository userRepository;
     MessageProvider messageProvider;
     PasswordEncoder passwordEncoder;
+    AuthService authService;
 
-    public ApiResponse<String> register (RegisterRequest request) {
+    public ApiResponse<String> register(RegisterRequest request) {
         User user = new User();
         user.setUsername(request.getUsername());
         user.setPassword(passwordEncoder.encode(request.getPassword()));
@@ -36,22 +41,23 @@ public class UserService {
         user.setRole(Role.USER);
         try {
             user = userRepository.save(user);
-        }catch (DataIntegrityViolationException e) {
+        } catch (DataIntegrityViolationException e) {
             Pattern pattern = Pattern.compile("Duplicate entry '(.+?)' for key");
             Matcher matcher = pattern.matcher(e.getMessage());
             if (matcher.find()) {
                 throw new AppException(messageProvider, getDuplicateEntryError(user, e.getMessage())); // phần "string"
-            }else{
-                throw new AppException(messageProvider,ErrorCode.SERVER_ERROR);
+            } else {
+                throw new AppException(messageProvider, ErrorCode.SERVER_ERROR);
             }
 
         }
 
         return new ApiResponse(messageProvider.getMessage("user.register.success"));
     }
-    private ErrorCode getDuplicateEntryError(User user, String message){
+
+    private ErrorCode getDuplicateEntryError(User user, String message) {
         Map<String, ErrorCode> uniqueKeys = new HashMap<>();
-        uniqueKeys.put( user.getUsername(),  ErrorCode.USERNAME_EXISTED);
+        uniqueKeys.put(user.getUsername(), ErrorCode.USERNAME_EXISTED);
         uniqueKeys.put(user.getEmail(), ErrorCode.EMAIL_EXISTED);
         Pattern pattern = Pattern.compile("Duplicate entry '(.+?)' for key");
         Matcher matcher = pattern.matcher(message);
@@ -61,5 +67,29 @@ public class UserService {
         return null;
     }
 
+    public ApiResponse changPassword(ChangePasswordRequest request) {
+        User user = userRepository.findById(authService.getUserId()).orElseThrow(() -> new AppException(messageProvider, ErrorCode.USER_NOT_EXISTS));
+        if (!passwordEncoder.matches(request.getCurrent_password(), user.getPassword())) {
+            throw new AppException(messageProvider, ErrorCode.PASSWORD_INCORRECT);
+        }
+        user.setPassword(passwordEncoder.encode(request.getNew_password()));
+        userRepository.save(user);
+        return new ApiResponse(messageProvider.getMessage("user.change_password.successful"));
+    }
 
+    public ApiResponse updateProfile(UpdateProfileRequest request) {
+        User user = userRepository.findById(authService.getUserId()).orElseThrow(() -> new AppException(messageProvider, ErrorCode.USER_NOT_EXISTS));
+        try {
+            if (request.getUserImage() != null && !request.getUserImage().isEmpty()) {
+                user.setImage(new String(Base64.getEncoder().encode(request.getUserImage().getBytes())));
+            }
+        } catch (Exception e) {
+            throw new AppException(messageProvider, ErrorCode.SERVER_ERROR);
+        }
+        if (request.getUsername() != null && !request.getUsername().isEmpty()) {
+            user.setUsername(request.getUsername());
+        }
+        userRepository.save(user);
+        return new ApiResponse(messageProvider.getMessage("user.update.successful"));
+    }
 }

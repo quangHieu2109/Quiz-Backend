@@ -1,12 +1,15 @@
 package com.github.quanghieu2109.quizbackend.controller;
 
+import com.github.quanghieu2109.quizbackend.dto.request.ChangePasswordRequest;
 import com.github.quanghieu2109.quizbackend.dto.request.RegisterRequest;
+import com.github.quanghieu2109.quizbackend.dto.request.UpdateProfileRequest;
 import com.github.quanghieu2109.quizbackend.dto.response.ApiResponse;
 import com.github.quanghieu2109.quizbackend.service.UserService;
 import jakarta.validation.Valid;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -19,5 +22,13 @@ public class UserController {
     @PostMapping("/register")
     public ApiResponse register(@Valid @ModelAttribute RegisterRequest reqest){
         return  userService.register(reqest);
+    }
+    @PostMapping ("/change-password")
+    public ApiResponse changePassword(@Valid @ModelAttribute ChangePasswordRequest reqest){
+        return userService.changPassword(reqest);
+    }
+    @PostMapping(value = "/profile", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ApiResponse changeProfile(@Valid @ModelAttribute UpdateProfileRequest request){
+        return userService.updateProfile(request);
     }
 }

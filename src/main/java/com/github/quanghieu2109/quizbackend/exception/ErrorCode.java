@@ -20,14 +20,15 @@ public enum ErrorCode {
     EMAIL_EXISTED(-4008, "user.email.duplicate", HttpStatus.BAD_REQUEST),
     PHONE_NUMBER_EXISTED(-4009, "user.phone_number.duplicate", HttpStatus.BAD_REQUEST),
     USER_NOT_EXISTS(-4010, "user.not.exists", HttpStatus.BAD_REQUEST),
-    PASSWORD_INCORRECT(-4011, "password.incorrect", HttpStatus.BAD_REQUEST),
+    PASSWORD_INCORRECT(-4011, "user.password.incorrect", HttpStatus.BAD_REQUEST),
+    EMAIL_NOT_EXISTS(-4088, "user.email.not.exists", HttpStatus.BAD_REQUEST),
 
     // --- Token Errors ---
     REFRESH_TOKEN_NOT_FOUND(-4012, "refresh.token.not.found", HttpStatus.BAD_REQUEST),
-    REFRESH_TOKEN_INVALID(-4013, "refresh.token.invalid", HttpStatus.BAD_REQUEST),
-    ACCESS_TOKEN_INVALID(-4014, "access.token.invalid", HttpStatus.BAD_REQUEST),
+    REFRESH_TOKEN_INVALID(-4013, "user.refresh_token.invalid", HttpStatus.BAD_REQUEST),
+    ACCESS_TOKEN_INVALID(-4014, "user.access_token.invalid", HttpStatus.BAD_REQUEST),
     TOKEN_INVALID(-4015, "user.token.invalid", HttpStatus.BAD_REQUEST),
-    EMAIL_NOT_EXISTS(-4088, "email.not.exists", HttpStatus.BAD_REQUEST),
+    REFRESH_TOKEN_EXPIRED(-4016, "user.refresh_token.expired",  HttpStatus.BAD_REQUEST),
 
     // --- Role Errors ---
     ROLE_INVALID(-4104, "user.role.invalid", HttpStatus.BAD_REQUEST),

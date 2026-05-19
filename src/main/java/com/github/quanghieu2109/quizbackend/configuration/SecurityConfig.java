@@ -67,14 +67,19 @@ public class SecurityConfig implements WebMvcConfigurer {
         ); // Tất cả các yêu cầu khác đều cần xác thực
         httpSecurity.cors(cors -> cors.configurationSource(corsConfigurationSource()));
         // Tắt tính năng CSRF để tránh lỗi 403
-        httpSecurity.csrf(httpSecurityCsrfConfigurer -> httpSecurityCsrfConfigurer.disable());
+        httpSecurity.csrf(csrf -> csrf.disable());
 //        httpSecurity.exceptionHandling(ex -> ex.authenticationEntryPoint(jwtAuthenticationEntryPoint));
         // Cấu hình máy chủ tài nguyên OAuth2 để sử dụng JWT
-//        httpSecurity.oauth2ResourceServer(oauth2 ->
-//                oauth2.jwt(jwtConfigurer -> jwtConfigurer.decoder(jwtDecoder())
-//                                .jwtAuthenticationConverter(jwtAuthenticationConverter()))
-        // điều hướng khi auth thất bại (401)
-//                        .authenticationEntryPoint(jwtAuthenticationEntryPoint)
+        httpSecurity.oauth2ResourceServer(oauth2 ->
+                        oauth2.jwt(jwtConfigurer -> jwtConfigurer
+                                .decoder(jwtDecoder())
+                                .jwtAuthenticationConverter(jwtAuthenticationConverter())
+                        )
+                // Hãy mở comment cái này nếu bạn đã viết xong JwtAuthenticationEntryPoint nhé!
+                // điều hướng khi auth thất bại (401)
+                // .authenticationEntryPoint(jwtAuthenticationEntryPoint)
+        );
+
 
 
 //        ); // Chỉ định bộ giải mã JWT

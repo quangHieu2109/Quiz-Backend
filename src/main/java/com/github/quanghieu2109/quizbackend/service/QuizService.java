@@ -1,0 +1,81 @@
+package com.github.quanghieu2109.quizbackend.service;
+
+import com.github.quanghieu2109.quizbackend.component.MessageProvider;
+import com.github.quanghieu2109.quizbackend.dto.request.CreateQuizRequest;
+import com.github.quanghieu2109.quizbackend.dto.request.UpdateQuizRequest;
+import com.github.quanghieu2109.quizbackend.dto.response.ApiResponse;
+import com.github.quanghieu2109.quizbackend.dto.response.QuizResponse;
+import com.github.quanghieu2109.quizbackend.entity.Quiz;
+import com.github.quanghieu2109.quizbackend.enums.QuizStatus;
+import com.github.quanghieu2109.quizbackend.exception.AppException;
+import com.github.quanghieu2109.quizbackend.exception.ErrorCode;
+import com.github.quanghieu2109.quizbackend.mapper.QuizMapper;
+import com.github.quanghieu2109.quizbackend.repository.QuizRepo;
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
+import lombok.experimental.FieldDefaults;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.io.IOException;
+import java.util.Base64;
+
+@Service
+@RequiredArgsConstructor
+@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
+@Slf4j
+public class QuizService {
+    QuizRepo quizRepo;
+    QuizMapper quizMapper;
+    MessageProvider  messageProvider;
+
+    public ApiResponse<QuizResponse> getById(long quizId) {
+        Quiz quiz= quizRepo.findById(quizId).orElseThrow(() -> new AppException(messageProvider, ErrorCode.QUIZ_NOT_EXISTS));
+        return new ApiResponse<>(quizMapper.toQuizResponse(quiz));
+    }
+
+    public ApiResponse<QuizResponse> createQuiz(CreateQuizRequest request){
+        //check difficulty - @Valid
+        try {
+            Quiz quiz = quizMapper.createQuiz(request);
+            quiz.setStatus(QuizStatus.ACTIVE);
+            processAndSetQuizImage(request.getQuizImage(), quiz); // Use helper method
+            quizRepo.save(quiz);
+            return new ApiResponse<>(quizMapper.toQuizResponse(quiz), HttpStatus.CREATED.value(), messageProvider.getMessage("quiz.create.successful"));
+        } catch (IOException e) { // Catching specific IOException
+            log.error("Error creating quiz due to image processing: {}", e.getMessage()); // Log the error
+            throw new AppException(messageProvider, ErrorCode.SERVER_ERROR); // Re-throwing as AppException
+        }
+    }
+
+    public ApiResponse<QuizResponse> updateQuiz(UpdateQuizRequest request){
+        Quiz quiz= quizRepo.findById(request.getId()).orElseThrow(() -> new AppException(messageProvider, ErrorCode.QUIZ_NOT_EXISTS));
+        quiz.setName(request.getName());
+        quiz.setDescription(request.getDescription());
+        quiz.setDifficulty(request.getDifficulty());
+        try {
+            processAndSetQuizImage(request.getQuizImage(), quiz); // Use helper method
+            quiz =  quizRepo.save(quiz);
+            log.info(">>> check quiz after update: {}", quiz); // Using logger instead of System.out.println
+            return new ApiResponse<>(quizMapper.toQuizResponse(quiz), HttpStatus.OK.value(), messageProvider.getMessage("quiz.update.successful"));
+        } catch (IOException e) {
+            log.error("Error updating quiz due to image processing: {}", e.getMessage()); // Log the error
+            throw new AppException(messageProvider, ErrorCode.SERVER_ERROR); // Consistent error handling
+        }
+    }
+
+    public ApiResponse<String> deleteQuiz(Long quizId){
+        Quiz quiz = quizRepo.findById(quizId).orElseThrow(() -> new AppException(messageProvider, ErrorCode.QUIZ_NOT_EXISTS));
+        quizRepo.delete(quiz);
+        return new ApiResponse<>(messageProvider.getMessage("quiz.delete.successful"));
+    }
+
+    // Helper method to process and set quiz image
+    private void processAndSetQuizImage(MultipartFile quizImageFile, Quiz quiz) throws IOException {
+        if(quizImageFile != null && !quizImageFile.isEmpty()){
+            quiz.setQuizImage(Base64.getEncoder().encodeToString(quizImageFile.getBytes()));
+        }
+    }
+}

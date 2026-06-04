@@ -1,10 +1,11 @@
 package com.github.quanghieu2109.quizbackend.entity;
 
 import com.github.quanghieu2109.quizbackend.enums.Role;
-import com.github.quanghieu2109.quizbackend.enums.Status;
+import com.github.quanghieu2109.quizbackend.enums.UserStatus;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import lombok.experimental.FieldDefaults;
 
 import java.time.Instant;
@@ -12,7 +13,8 @@ import java.time.Instant;
 @Entity(name = "users")
 @Data
 @FieldDefaults(level = AccessLevel.PRIVATE)
-public class User {
+@EqualsAndHashCode(callSuper = true)
+public class User extends BaseEntity{
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     long id;
@@ -25,11 +27,7 @@ public class User {
     @Column(columnDefinition = "LONGTEXT")
     String image;
     @Enumerated(EnumType.STRING)
-    Status status;
-    @Column
-    Instant createdAt;
-    @Column
-    Instant updatedAt;
+    UserStatus status;
     @Enumerated(EnumType.STRING)
     Role role;
 }

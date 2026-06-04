@@ -1,6 +1,6 @@
 package com.github.quanghieu2109.quizbackend.enums;
 
-public enum Status {
+public enum QuizStatus {
     ACTIVE,
-    BLOCK
+
 }

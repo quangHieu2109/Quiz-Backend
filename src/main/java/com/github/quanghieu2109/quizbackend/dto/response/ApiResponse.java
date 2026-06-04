@@ -29,5 +29,7 @@ public class ApiResponse<T> {
         this.EM = "";
         this.DT = DT;
     }
-
+    public Object getDT() {
+        return this.DT == null ? "" : this.DT;
+    }
 }

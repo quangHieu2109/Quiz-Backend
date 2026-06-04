@@ -39,9 +39,4 @@ public class ApplicationInitConfig {
     public MultipartResolver multipartResolver() {
         return new StandardServletMultipartResolver();
     }
-    @Bean
-        // định nghĩa 1 Bean để dùng @Autowired hoặc @RequiredArgsConstructor
-    PasswordEncoder passwordEncoder() {
-        return new BCryptPasswordEncoder(10);
-    }
 }

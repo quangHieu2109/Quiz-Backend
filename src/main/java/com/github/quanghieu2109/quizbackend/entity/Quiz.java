@@ -5,6 +5,7 @@ import com.github.quanghieu2109.quizbackend.enums.QuizStatus;
 import jakarta.persistence.*;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import java.util.List;
 
@@ -16,6 +17,7 @@ import java.util.List;
 @EqualsAndHashCode(callSuper = true) // Chuẩn xác khi kế thừa BaseEntity
 @FieldDefaults(level = AccessLevel.PRIVATE)
 @ToString(callSuper = true)
+@EntityListeners(AuditingEntityListener.class)
 public class Quiz extends BaseEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

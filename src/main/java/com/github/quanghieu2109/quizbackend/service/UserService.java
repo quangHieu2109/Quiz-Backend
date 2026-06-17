@@ -1,6 +1,7 @@
 package com.github.quanghieu2109.quizbackend.service;
 
 import com.github.quanghieu2109.quizbackend.component.MessageProvider;
+import com.github.quanghieu2109.quizbackend.dto.request.AddParticipantRequest;
 import com.github.quanghieu2109.quizbackend.dto.request.ChangePasswordRequest;
 import com.github.quanghieu2109.quizbackend.dto.request.RegisterRequest;
 import com.github.quanghieu2109.quizbackend.dto.request.UpdateProfileRequest;
@@ -9,18 +10,18 @@ import com.github.quanghieu2109.quizbackend.entity.User;
 import com.github.quanghieu2109.quizbackend.enums.Role;
 import com.github.quanghieu2109.quizbackend.exception.AppException;
 import com.github.quanghieu2109.quizbackend.exception.ErrorCode;
+import com.github.quanghieu2109.quizbackend.mapper.UserMapper;
 import com.github.quanghieu2109.quizbackend.repository.UserRepository;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
-import java.util.Base64;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Objects;
+import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -32,6 +33,7 @@ public class UserService {
     MessageProvider messageProvider;
     PasswordEncoder passwordEncoder;
     AuthService authService;
+    UserMapper userMapper;
 
     public ApiResponse<String> register(RegisterRequest request) {
         User user = new User();
@@ -91,5 +93,24 @@ public class UserService {
         }
         userRepository.save(user);
         return new ApiResponse(messageProvider.getMessage("user.update.successful"));
+    }
+    public ApiResponse getAllParticipants(){
+        return new ApiResponse(userMapper.toUserResponseList(userRepository.findAll()));
+    }
+    public ApiResponse getParticipantPaginate(int page, int limit){
+        Pageable pageable = PageRequest.of(page-1, limit);
+        List<User> usersWithPage = userRepository.findAll(pageable).toList();
+        return new ApiResponse(userMapper.toUserResponseList(usersWithPage));
+    }
+    public ApiResponse deleteParticipant(long userId) {
+        User user = userRepository.findById(userId).orElseThrow(() -> new AppException(messageProvider, ErrorCode.USER_NOT_EXISTS));
+        userRepository.delete(user);
+        return new ApiResponse(messageProvider.getMessage("user.delete.successful"));
+    }
+    public ApiResponse addParticipant(AddParticipantRequest request){
+        User user = userMapper.toUser(request);
+        user.setRole(request.getRole());
+        userRepository.save(user);
+        return new ApiResponse(messageProvider.getMessage("user.add.successful"));
     }
 }

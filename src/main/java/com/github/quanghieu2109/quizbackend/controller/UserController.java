@@ -10,7 +10,6 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import org.springframework.http.MediaType;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -30,5 +29,13 @@ public class UserController {
     @PostMapping(value = "/profile", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ApiResponse changeProfile(@Valid @ModelAttribute UpdateProfileRequest request){
         return userService.updateProfile(request);
+    }
+    @GetMapping("/participant/all")
+    public ApiResponse getAllPaticipants(){
+        return userService.getAllParticipants();
+    }
+    @GetMapping("/participant")
+    public ApiResponse getPaticipantsByPage(@RequestParam int page,@RequestParam int limit){
+        return userService.getParticipantPaginate(page, limit);
     }
 }

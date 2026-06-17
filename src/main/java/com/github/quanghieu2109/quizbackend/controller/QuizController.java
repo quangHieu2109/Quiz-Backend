@@ -1,5 +1,6 @@
 package com.github.quanghieu2109.quizbackend.controller;
 
+import com.github.quanghieu2109.quizbackend.dto.request.AssigQuizRequest;
 import com.github.quanghieu2109.quizbackend.dto.request.CreateQuizRequest;
 import com.github.quanghieu2109.quizbackend.dto.request.UpdateQuizRequest;
 import com.github.quanghieu2109.quizbackend.dto.response.ApiResponse;
@@ -15,12 +16,12 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 public class QuizController {
     QuizService quizService;
-    @GetMapping("/quiz/1/{quizId}")
+    @GetMapping("/quiz/{quizId}")
     public ApiResponse getQuiz(@PathVariable long quizId) {
         return quizService.getById(quizId);
     }
     @PostMapping("/quiz")
-    public ApiResponse createQuiz(@Valid @ModelAttribute CreateQuizRequest request){
+    public ApiResponse createQuiz(@ModelAttribute CreateQuizRequest request){
         return quizService.createQuiz(request);
     }
     @PutMapping("/quiz")
@@ -30,5 +31,9 @@ public class QuizController {
     @DeleteMapping("/quiz/{quizId}")
     public ApiResponse deleteQuiz(@PathVariable("quizId") Long quizId){
         return quizService.deleteQuiz(quizId);
+    }
+    @PostMapping("/quiz-assign-to-user")
+    public ApiResponse assingQuizToUser(@ModelAttribute AssigQuizRequest request) {
+        return quizService.assingQuiz(request);
     }
 }

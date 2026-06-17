@@ -1,16 +1,21 @@
 package com.github.quanghieu2109.quizbackend.service;
 
 import com.github.quanghieu2109.quizbackend.component.MessageProvider;
+import com.github.quanghieu2109.quizbackend.dto.request.AssigQuizRequest;
 import com.github.quanghieu2109.quizbackend.dto.request.CreateQuizRequest;
 import com.github.quanghieu2109.quizbackend.dto.request.UpdateQuizRequest;
 import com.github.quanghieu2109.quizbackend.dto.response.ApiResponse;
 import com.github.quanghieu2109.quizbackend.dto.response.QuizResponse;
+import com.github.quanghieu2109.quizbackend.entity.AssignQuiz;
 import com.github.quanghieu2109.quizbackend.entity.Quiz;
+import com.github.quanghieu2109.quizbackend.entity.User;
 import com.github.quanghieu2109.quizbackend.enums.QuizStatus;
 import com.github.quanghieu2109.quizbackend.exception.AppException;
 import com.github.quanghieu2109.quizbackend.exception.ErrorCode;
 import com.github.quanghieu2109.quizbackend.mapper.QuizMapper;
+import com.github.quanghieu2109.quizbackend.repository.AssignQuizRepo;
 import com.github.quanghieu2109.quizbackend.repository.QuizRepo;
+import com.github.quanghieu2109.quizbackend.repository.UserRepository;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -30,6 +35,8 @@ public class QuizService {
     QuizRepo quizRepo;
     QuizMapper quizMapper;
     MessageProvider  messageProvider;
+    AssignQuizRepo assignQuizRepo;
+    private final UserRepository userRepository;
 
     public ApiResponse<QuizResponse> getById(long quizId) {
         Quiz quiz= quizRepo.findById(quizId).orElseThrow(() -> new AppException(messageProvider, ErrorCode.QUIZ_NOT_EXISTS));
@@ -77,5 +84,16 @@ public class QuizService {
         if(quizImageFile != null && !quizImageFile.isEmpty()){
             quiz.setQuizImage(Base64.getEncoder().encodeToString(quizImageFile.getBytes()));
         }
+    }
+    public ApiResponse assingQuiz(AssigQuizRequest request){
+        User user = userRepository.findById(request.getUserId()).orElseThrow(() -> new AppException(messageProvider, ErrorCode.USER_NOT_EXISTS));
+        Quiz quiz = quizRepo.findById(request.getQuizId()).orElseThrow(() -> new AppException(messageProvider, ErrorCode.QUIZ_NOT_EXISTS));
+        if(assignQuizRepo.existsByUser_IdAndQuiz_Id(request.getUserId(), request.getQuizId()))
+            throw new AppException(messageProvider, ErrorCode.QUIZ_ALREADY_ASSIGNED);
+        AssignQuiz assignQuiz = new AssignQuiz();
+        assignQuiz.setUser(user);
+        assignQuiz.setQuiz(quiz);
+        assignQuiz = assignQuizRepo.save(assignQuiz);
+        return new ApiResponse<>(assignQuiz, 201, messageProvider.getMessage("quiz.assign.successful") );
     }
 }

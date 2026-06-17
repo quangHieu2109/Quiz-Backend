@@ -15,7 +15,7 @@ import java.util.Locale;
 public class LanguageFilter implements Filter {
 
     @Autowired
-    private MessageProvider MessageProvider;
+    MessageProvider MessageProvider;
 
 
     @Override
@@ -25,18 +25,27 @@ public class LanguageFilter implements Filter {
         HttpServletRequest httpRequest = (HttpServletRequest) request;
         HttpServletResponse httpResponse = (HttpServletResponse) response;
 
-        String acceptLanguage = httpRequest.getHeader("Accept-Language");
-        acceptLanguage = acceptLanguage != null ? acceptLanguage : "";
-        MessageProvider.setLocale(acceptLanguage);
+        String acceptLanguageHeader = httpRequest.getHeader("Accept-Language");
+        String languageCode = "vi"; // Mặc định là tiếng Việt
 
+        if (acceptLanguageHeader != null && !acceptLanguageHeader.isEmpty()) {
+            // Phân tích cú pháp header Accept-Language
+            // Ví dụ: "en-US,en;q=0.9,vi;q=0.8" -> lấy "en-US" -> lấy "en"
+            String primaryLanguageTag = acceptLanguageHeader.split(",")[0].trim();
+            if (primaryLanguageTag.contains("-")) {
+                languageCode = primaryLanguageTag.split("-")[0].toLowerCase();
+            } else {
+                languageCode = primaryLanguageTag.toLowerCase();
+            }
+        }
+        
+        MessageProvider.setLocale(languageCode); // Truyền mã ngôn ngữ đã được phân tích
         try {
             chain.doFilter(request, response);
         } finally {
             MessageProvider.clear(); // ✅ Xóa locale sau khi xử lý xong
         }
 
-        log.info("URI: '{}' Method: {} Response status: {}",
-                httpRequest.getRequestURI(), httpRequest.getMethod(), httpResponse.getStatus());
     }
 
 }

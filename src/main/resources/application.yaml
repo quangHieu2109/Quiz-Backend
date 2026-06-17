@@ -6,8 +6,9 @@ spring:
   application:
     name: Quiz-Backend
   messages:
-    basename: messages_vi
+    basename: messages
     encoding: UTF-8
+    fallback-to-system-locale: false
   datasource:
     url: "jdbc:mysql://localhost:3306/quizzes"
     username: root

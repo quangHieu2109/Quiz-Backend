@@ -37,6 +37,8 @@ public class MessageProvider {
     }
 
     public String getMessage(String key) {
+        // Sử dụng getLanguage() để in ra "vi" hoặc "en"
+
         return messageSource.getMessage(key, null, getLocale());
     }
 

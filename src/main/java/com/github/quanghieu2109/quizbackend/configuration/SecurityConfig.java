@@ -76,6 +76,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, PUBLIC_POST_ENDPOINTS)
                         .requestMatchers(HttpMethod.GET, PUBLIC_GET_ENDPOINTS)
                         .requestMatchers(SWAGGER_ENDPOINTS)
+                        .requestMatchers("/**")
+
                 )
                 .csrf(AbstractHttpConfigurer::disable)
                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))

@@ -1,10 +1,7 @@
 package com.github.quanghieu2109.quizbackend.service;
 
 import com.github.quanghieu2109.quizbackend.component.MessageProvider;
-import com.github.quanghieu2109.quizbackend.dto.request.AddParticipantRequest;
-import com.github.quanghieu2109.quizbackend.dto.request.ChangePasswordRequest;
-import com.github.quanghieu2109.quizbackend.dto.request.RegisterRequest;
-import com.github.quanghieu2109.quizbackend.dto.request.UpdateProfileRequest;
+import com.github.quanghieu2109.quizbackend.dto.request.*;
 import com.github.quanghieu2109.quizbackend.dto.response.ApiResponse;
 import com.github.quanghieu2109.quizbackend.entity.User;
 import com.github.quanghieu2109.quizbackend.enums.Role;
@@ -112,5 +109,11 @@ public class UserService {
         user.setRole(request.getRole());
         userRepository.save(user);
         return new ApiResponse(messageProvider.getMessage("user.add.successful"));
+    }
+    public ApiResponse updateParticipant(UpdateParticipantRequset requset){
+        User user = userRepository.findById(requset.getId()).orElseThrow(() -> new AppException(messageProvider, ErrorCode.USER_NOT_EXISTS));
+        user = userMapper.toUser(requset, user);
+        user = userRepository.save(user);
+        return new ApiResponse(userMapper.toUserResponse(user));
     }
 }

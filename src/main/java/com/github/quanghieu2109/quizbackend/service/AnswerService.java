@@ -4,7 +4,8 @@ import com.github.quanghieu2109.quizbackend.component.MessageProvider;
 import com.github.quanghieu2109.quizbackend.dto.request.CreateAnswerRequest;
 import com.github.quanghieu2109.quizbackend.dto.request.QuizSubmitRequest;
 import com.github.quanghieu2109.quizbackend.dto.request.UpdateAnswerRequest;
-import com.github.quanghieu2109.quizbackend.dto.response.AnswerResponse;
+import com.github.quanghieu2109.quizbackend.dto.response.QuizSubmitResponse;
+import com.github.quanghieu2109.quizbackend.dto.response.SystemAnswerResponse;
 import com.github.quanghieu2109.quizbackend.dto.response.ApiResponse;
 import com.github.quanghieu2109.quizbackend.entity.Answer;
 import com.github.quanghieu2109.quizbackend.entity.Question;
@@ -24,27 +25,28 @@ import org.springframework.stereotype.Service;
 public class AnswerService {
     AnswerRepo answerRepo;
     AnswerMapper answerMapper;
-    private final QuestionRepo questionRepo;
-    private final MessageProvider messageProvider;
 
-    public ApiResponse<AnswerResponse> createAnswer(CreateAnswerRequest request){
+    QuestionRepo questionRepo;
+    MessageProvider messageProvider;
+
+    public ApiResponse<SystemAnswerResponse> createAnswer(CreateAnswerRequest request){
         Question question = questionRepo.findById(request.getQuestion_id()).orElseThrow(() -> new AppException(
                 messageProvider, ErrorCode.QUESTION_NOT_EXISTS
         ));
         Answer answer = answerMapper.createAnswer(request);
         answer.setQuestion(question);
         answer= answerRepo.save(answer);
-        return new ApiResponse<>(answerMapper.toAnswerResponse(answer));
+        return new ApiResponse<>(answerMapper.toSystemAnswerResponse(answer));
     }
-    public ApiResponse<AnswerResponse> updateAnswer(UpdateAnswerRequest request){
+    public ApiResponse<SystemAnswerResponse> updateAnswer(UpdateAnswerRequest request){
         Answer answer = answerRepo.findById(request.getAnswer_id()).orElseThrow(() ->
                 new AppException(messageProvider, ErrorCode.ANSWER_NOT_EXISTS));
         Question question = questionRepo.findById(request.getQuestion_id()).orElseThrow(() -> new AppException(messageProvider, ErrorCode.QUESTION_NOT_EXISTS));
         if(!answer.getQuestion().getId().equals(question.getId())) throw new AppException(messageProvider, ErrorCode.QUESTION_ID_MISMATCH);
-        answer = answerMapper.updateAnswer(request);
+        answer = answerMapper.updateAnswer(request, answer);
         answer.setQuestion(question);
         answer = answerRepo.save(answer);
-        return new ApiResponse<>(answerMapper.toAnswerResponse(answer));
+        return new ApiResponse<>(answerMapper.toSystemAnswerResponse(answer));
     }
     public ApiResponse<String> deleteAnswer(long id) {
         Answer answer = answerRepo.findById(id).orElseThrow(() ->
@@ -52,7 +54,5 @@ public class AnswerService {
         answerRepo.delete(answer);
         return new ApiResponse<>(messageProvider.getMessage("answer.delete.successful"));
     }
-    public ApiResponse submitAnswer(QuizSubmitRequest request) {
-        return null;
-    }
+
 }

@@ -134,6 +134,9 @@ public class AuthService {
             throw new AppException(messageProvider, ErrorCode.SERVER_ERROR);
         }
     }
+    public User getCurrentUser() {
+        return userRepository.findById(getUserId()).get();
+    }
 
 //    public boolean verifyToken(String token) {
 //        try {

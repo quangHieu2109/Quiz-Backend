@@ -2,6 +2,7 @@ package com.github.quanghieu2109.quizbackend.controller;
 
 import com.github.quanghieu2109.quizbackend.dto.request.AssigQuizRequest;
 import com.github.quanghieu2109.quizbackend.dto.request.CreateQuizRequest;
+import com.github.quanghieu2109.quizbackend.dto.request.QuizSubmitRequest;
 import com.github.quanghieu2109.quizbackend.dto.request.UpdateQuizRequest;
 import com.github.quanghieu2109.quizbackend.dto.response.ApiResponse;
 import com.github.quanghieu2109.quizbackend.service.QuizService;
@@ -35,5 +36,9 @@ public class QuizController {
     @PostMapping("/quiz-assign-to-user")
     public ApiResponse assingQuizToUser(@ModelAttribute AssigQuizRequest request) {
         return quizService.assingQuiz(request);
+    }
+    @PostMapping("/quiz-submit")
+    public ApiResponse submitAnswers(@RequestBody QuizSubmitRequest request) {
+        return quizService.submitAnswer(request);
     }
 }

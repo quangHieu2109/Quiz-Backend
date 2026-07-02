@@ -1,8 +1,6 @@
 package com.github.quanghieu2109.quizbackend.controller;
 
-import com.github.quanghieu2109.quizbackend.dto.request.ChangePasswordRequest;
-import com.github.quanghieu2109.quizbackend.dto.request.RegisterRequest;
-import com.github.quanghieu2109.quizbackend.dto.request.UpdateProfileRequest;
+import com.github.quanghieu2109.quizbackend.dto.request.*;
 import com.github.quanghieu2109.quizbackend.dto.response.ApiResponse;
 import com.github.quanghieu2109.quizbackend.service.UserService;
 import jakarta.validation.Valid;
@@ -37,5 +35,17 @@ public class UserController {
     @GetMapping("/participant")
     public ApiResponse getPaticipantsByPage(@RequestParam int page,@RequestParam int limit){
         return userService.getParticipantPaginate(page, limit);
+    }
+    @PostMapping("/participant")
+    public ApiResponse addPaticipantsByPage(@ModelAttribute AddParticipantRequest request){
+        return userService.addParticipant(request);
+    }
+    @PutMapping("/participant")
+    public ApiResponse updatePaticipantsByPage(@ModelAttribute UpdateParticipantRequset request){
+        return userService.updateParticipant(request);
+    }
+    @DeleteMapping("/participant/{id}")
+    public ApiResponse deleteParticipant(@PathVariable long id){
+       return userService.deleteParticipant(id);
     }
 }

@@ -3,12 +3,10 @@ package com.github.quanghieu2109.quizbackend.controller;
 import com.github.quanghieu2109.quizbackend.dto.request.CreateAnswerRequest;
 import com.github.quanghieu2109.quizbackend.dto.request.QuizSubmitRequest;
 import com.github.quanghieu2109.quizbackend.dto.request.UpdateAnswerRequest;
-import com.github.quanghieu2109.quizbackend.dto.response.AnswerResponse;
 import com.github.quanghieu2109.quizbackend.dto.response.ApiResponse;
 import com.github.quanghieu2109.quizbackend.service.AnswerService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -32,8 +30,5 @@ public class AnswerController {
     public ApiResponse<String> deleteAnswer(@PathVariable long id) {
         return answerService.deleteAnswer(id);
     }
-    @PostMapping("/quiz-submit")
-    public ApiResponse submitAnswers(@RequestBody QuizSubmitRequest request) {
-        return answerService.submitAnswer(request);
-    }
+
 }

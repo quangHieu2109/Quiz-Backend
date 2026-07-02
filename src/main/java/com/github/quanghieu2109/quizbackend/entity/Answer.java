@@ -5,8 +5,6 @@ import lombok.*;
 import lombok.experimental.FieldDefaults;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
-import java.time.Instant;
-
 @Data
 @Entity
 @Table(name = "answers")
@@ -24,5 +22,6 @@ public class Answer extends BaseEntity {
     @ToString.Exclude
     Question question;
     String description;
-    boolean correct_answer;
+    @Column(name = "correct_answer")
+    boolean correctAnswer;
 }

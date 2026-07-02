@@ -13,9 +13,5 @@ import java.time.Instant;
 public class AnswerResponse {
     long id;
     long question_id;
-    boolean correct_answer;
     String description;
-    Instant updatedAt;
-    Instant createdAt;
-    Instant deletedAt;
 }
